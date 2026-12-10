@@ -1,0 +1,40 @@
+
+name: Cloud Runner Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pilot/bootstrap
+    paths:
+      - .github/workflows/cloud-smoke.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: Verify hosted runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Report runner context
+        shell: bash
+        run: |
+          echo "Cloud runner is executing."
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Ref: $GITHUB_REF"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Repository: $GITHUB_REPOSITORY"
+
+      - name: Verify Node.js runtime
+        shell: bash
+        run: |
+          node --version
+          node -e "const assert = require('node:assert/strict'); assert.equal(2 + 2, 4); console.log('PASS: Node.js assertion');"
